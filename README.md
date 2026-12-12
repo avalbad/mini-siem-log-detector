@@ -89,6 +89,7 @@ Total: 11 alerts (1 critical, 5 high, 5 medium)
 `scripts/generate_sample_logs.py` (deterministic, seed 42). All addresses are from the
 documentation ranges in RFC 5737. The data also contains two **negative cases** that must
 not alert: a low-and-slow SSH guesser and normal users. The test suite checks this.
+A real output of the pipeline is saved in [`docs/sample-report.md`](docs/sample-report.md).
 
 ## Documentation
 

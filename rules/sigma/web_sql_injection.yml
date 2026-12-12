@@ -1,0 +1,29 @@
+title: SQL Injection Attempt in Web Request
+id: 5c7e3a92-91d4-4b08-a6f2-0e48d1b97c35
+status: experimental
+description: >
+  Detects common SQL injection payloads in the request query string. Payloads must be
+  URL-decoded by the log pipeline before matching. Mirrors minisiem rule WEB-001.
+author: Amir Mahdi Mohebbi
+date: 2026-12-12
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains:
+      - 'union select'
+      - 'union all select'
+      - "' or '1'='1"
+      - ' or 1=1'
+      - 'sleep('
+      - 'benchmark('
+      - 'information_schema'
+      - '; drop table'
+  condition: selection
+falsepositives:
+  - Security scanners run with permission
+  - Applications that legitimately pass SQL-like text in parameters
+level: high

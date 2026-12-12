@@ -1,0 +1,43 @@
+# Note: the correlation rule groups by `src_ip`, so your log pipeline / parser
+# must extract the source address from the sshd message into that field.
+title: SSH Failed Login
+id: 3f1c9b0e-5a47-4d8e-9c21-7b6e2d0a41f3
+name: ssh_failed_login
+status: experimental
+description: A single failed SSH authentication. Building block for the brute force correlation.
+author: Amir Mahdi Mohebbi
+date: 2026-12-12
+logsource:
+  product: linux
+  service: auth
+detection:
+  keywords:
+    - 'sshd'
+    - 'Failed password for'
+  condition: keywords
+level: informational
+---
+title: SSH Brute Force - Many Failed Logins From One Source
+id: a8d24c71-0b6e-4f39-8e15-d3c5917b6a20
+status: experimental
+description: >
+  Five or more failed SSH logins from the same source address within five minutes.
+  Mirrors minisiem rule SSH-001.
+author: Amir Mahdi Mohebbi
+date: 2026-12-12
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - ssh_failed_login
+  group-by:
+    - src_ip
+  timespan: 5m
+  condition:
+    gte: 5
+falsepositives:
+  - Users repeatedly mistyping a password
+  - Misconfigured automation using stale credentials
+level: high

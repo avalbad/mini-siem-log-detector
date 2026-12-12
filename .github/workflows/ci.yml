@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint & Test (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (flake8)
+        run: flake8 .
+      - name: Test (pytest)
+        run: pytest --cov=minisiem --cov-report=term-missing
+
+  demo:
+    name: Run detector on sample logs
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Detect
+        run: >
+          python -m minisiem
+          --auth sample_logs/auth.log --web sample_logs/access.log --ufw sample_logs/ufw.log
+          --year 2026 --out alerts.json --report report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detection-output
+          path: |
+            alerts.json
+            report.md

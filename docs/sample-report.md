@@ -1,6 +1,6 @@
 # Detection Report
 
-Generated: 2026-12-12 09:51 UTC
+Generated: 2026-12-12 11:13 UTC
 Sources: `sample_logs/auth.log`, `sample_logs/access.log`, `sample_logs/ufw.log`
 
 ## Summary
@@ -113,8 +113,8 @@ Sources: `sample_logs/auth.log`, `sample_logs/access.log`, `sample_logs/ufw.log`
 - Description: Requests containing SQL injection payloads.
 - requests: `33`
 - status_codes: `{'403': 6, '500': 14, '200': 13}`
-- possible_success: `True`
-- samples: `['/products?id=1%3B%20DROP%20TABLE%20users--', '/products?id=1%27%20UNION%20ALL%20SELECT%20username%2Cpassword%20FROM%20users--', '/products?id=1%27%20UNION%20ALL%20SELECT%20username%2Cpassword%20FROM%20users--']`
+- returned_200: `True`
+- samples: `['/products?id=1%3B%20DROP%20TABLE%20users--', '/products?id=1%27%20UNION%20ALL%20SELECT%20username%2Cpassword%20FROM%20users--', '/products?id=1%27%20AND%20%28SELECT%201%20FROM%20information_schema.tables%29--']`
 - Recommendation: Review the targeted endpoints, use parameterized queries, add WAF rules and block the source.
 
 ### WEB-003 - Path traversal attempt (198.51.100.99)
@@ -125,7 +125,7 @@ Sources: `sample_logs/auth.log`, `sample_logs/access.log`, `sample_logs/ufw.log`
 - Description: Requests trying to read files outside the web root.
 - requests: `2`
 - status_codes: `{'200': 1, '403': 1}`
-- possible_success: `True`
+- returned_200: `True`
 - samples: `['/download?file=../../../../etc/passwd', '/download?file=..%2f..%2f..%2fetc%2fshadow']`
 - Recommendation: Validate file parameters; check whether any request returned 200.
 
@@ -190,6 +190,6 @@ Sources: `sample_logs/auth.log`, `sample_logs/access.log`, `sample_logs/ufw.log`
 - Description: Requests containing XSS payloads.
 - requests: `1`
 - status_codes: `{'200': 1}`
-- possible_success: `True`
+- returned_200: `True`
 - samples: `['/search?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E']`
 - Recommendation: Verify output encoding and Content-Security-Policy on the endpoint.

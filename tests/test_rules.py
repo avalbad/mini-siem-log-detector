@@ -96,7 +96,7 @@ def test_xss_and_traversal_and_possible_success_flag():
     alerts = detect_all(events)
     assert rule_ids(alerts) == ["WEB-002", "WEB-003"]
     traversal = next(a for a in alerts if a.rule_id == "WEB-003")
-    assert traversal.details["possible_success"] is True
+    assert traversal.details["returned_200"] is True
 
 
 def test_scanner_user_agent():
@@ -132,3 +132,11 @@ def test_alerts_sorted_by_severity():
              [ssh_fail(i) for i in range(5)] + [ssh_ok(30)]
     severities = [a.severity for a in detect_all(events)]
     assert severities == ["critical", "high", "medium"]
+
+
+def test_sqli_samples_are_unique():
+    same = "/p?id=1%27%20UNION%20SELECT%20NULL--"
+    events = [http(i, same) for i in range(3)] + [http(5, "/p?id=1%20OR%201%3D1")]
+    alert = detect_all(events)[0]
+    assert alert.count == 4
+    assert alert.details["samples"] == [same, "/p?id=1%20OR%201%3D1"]

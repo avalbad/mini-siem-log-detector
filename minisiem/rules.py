@@ -233,11 +233,14 @@ def detect_web(events: Iterable[Event], cfg: Config) -> List[Alert]:
             hits = [e for e in evs if _matches(pattern, e.data["path"])]
             if hits:
                 statuses = Counter(str(h.data["status"]) for h in hits)
+                unique_paths = list(dict.fromkeys(_truncate(h.data["path"]) for h in hits))
                 alerts.append(_build(rule_id, ip, hits, {
                     "requests": len(hits),
                     "status_codes": dict(statuses),
-                    "possible_success": any(h.data["status"] == 200 for h in hits),
-                    "samples": [_truncate(h.data["path"]) for h in hits[:3]],
+                    # HTTP 200 only means the server answered; it does not prove the
+                    # attack worked. Analysts must verify the response manually.
+                    "returned_200": any(h.data["status"] == 200 for h in hits),
+                    "samples": unique_paths[:3],
                 }, hits))
 
         tool_hits = [e for e in evs if SCANNER_UA.search(e.data.get("ua", ""))]
